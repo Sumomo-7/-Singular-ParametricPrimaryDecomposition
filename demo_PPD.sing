@@ -3,7 +3,176 @@ option(redSB);
 option(noredefine);
 ////Parametric Primary Decomposition///
 
-//Example 1, taken from [Y.Ishihara, K.Yokoyama - Comprehensive Systems for Primary Decompositions of Parametric Ideals, 2024]
+//Example used in paper"Towards Primary Decomposition for Polynomial Ideals with Parameters"
+
+//The following procedures will be helpful in the analysis.
+proc equal_ideal(ideal I, ideal J){
+        int i, j;
+        if(size(I) != size(J)){
+            return(0);
+        }
+        for(i=1; i<=size(I); i++){
+            int flag = 1;
+            for(j=1; j<=size(J); j++){
+                if(I[i] == J[j]){
+                    flag = 0;
+                }
+            }
+            if(flag){
+                return(0);
+            }
+        }
+    return(1);
+}
+
+proc if_vanish(list L){
+    int i, j, k;
+
+    setring(RingVar);
+    ideal M_var = maxideal(1);
+    setring(RingAll);
+
+    ideal M = imap(RingVar, M_var);
+    for(i=1; i<=size(L); i++){
+        list branch = L[i][1];
+        int flag = 1;
+        for(j=1; j<=size(branch); j++){
+            ideal F = branch[j][2];
+
+            if(equal_ideal(F, M)){
+                flag = 0;
+            }
+        }
+        if(flag){
+            print("VANISH AT");
+            print(i);
+        }
+    }
+    print("END OF PROCEDURE if_vanish");
+}
+
+proc MultSingularity(list L){
+    setring(RingVar);
+    ideal M_var = maxideal(1);
+    setring(RingAll);
+
+    int i, j;
+    for(i=1; i<=size(L); i++){
+        print("BRANCH NO.");
+        print(i);
+        int flag = 1;
+        list QPList = L[i][1];
+        for(j=1; j<=size(QPList); j++){
+            print("PRIMARY COMPONENT");
+            ideal Q = QPList[j][1];
+            Q;
+            print("AND ITS ASSOCIATED PRIME");
+            ideal P = QPList[j][2];
+            P;
+            ideal M = imap(RingVar, M_var);
+
+            if(equal_ideal(P, M)){
+                flag = 0;
+                print("E");
+                L[i][2];
+                print("N");
+                L[i][3];
+                
+                print("MULTIPLICITY OF SINGULARITY AT THE ORIGIN");
+                ideal Q_p = groebner(para_leadmon(Q));
+
+                setring(RingVar);
+                ideal Q_var = groebner(imap(RingAll, Q));
+                print(vdim(Q_var));
+                setring(RingAll);
+            }
+        }
+        if(flag){
+            print("THE SINGULARITY SEEMS TO VANISH AT BRANCH NO.");
+            print(i);
+        }
+    }
+}
+
+//Example 4.3 & Example 4.5
+// ring RingVar = (0, a, b), (x, y, z), dp;
+// ring RingAll = 0, (x, y, z, a, b), (dp(3), dp);
+
+// ideal F = x2y2 - 2x2 - ay2 + 2a, bxy, axz3 - a2z3;
+
+// list Paras = a, b;
+// list Vars = x, y, z;
+// paraprimdec(F, Paras, Vars, RingVar, RingAll, "generic");
+
+//Example 4.7
+// ring RingVar = (0, a, b), (x, y, z), dp;
+// ring RingAll = 0, (x, y, z, a, b), (dp(3), dp);
+
+// ideal F = x2y2 - 2x2 - ay2 + 2a, bxyz3 - abyz3;
+
+// list Paras = a, b;
+// list Vars = x, y, z;
+// paraprimdec(F, Paras, Vars, RingVar, RingAll, "generic");
+
+//Example 5.1
+// ring RingVar = (0, a, b), (x, y, z), dp;
+// ring RingAll = 0, (x, y, z, a, b), (dp(3), dp);
+
+// poly f = xz2 + x4 + y4 + ayz2 + bx2y2 ;
+// ideal F = diff(f, x), diff(f, y), diff(f, z);
+
+// list Paras = a, b;
+// list Vars = x, y, z;
+// list L = paraprimdec(F, Paras, Vars, RingVar, RingAll, "generic");
+// L;
+// if_vanish(L);
+// MultSingularity(L);
+
+//Example 5.3
+// ring RingVar = (0, a, b), (x, y), dp;
+// ring RingAll = 0, (x, y, a, b), (dp(2), dp);
+
+// poly f = x4 + xy5 + ay7 + by8;
+// ideal F = diff(f, x), diff(f, y);
+// ideal T = F, f;
+
+// list Paras = a, b;
+// list Vars = x, y;
+// list L = paraprimdec(T, Paras, Vars, RingVar, RingAll, "generic");
+// L;
+// if_vanish(L);
+// MultSingularity(L);
+
+//Example 5.4
+// ring RingVar = (0, a, b), (x, y, z), dp;
+// ring RingAll = 0, (x, y, z, a, b), (dp(3), dp);
+
+// poly f = x3 + yz2 + y8 + axy6 + bxz2;
+// ideal F = diff(f, x), diff(f, y), diff(f, z);
+// ideal T = F, f;
+
+// list Paras = a, b;
+// list Vars = x, y, z;
+// list L = paraprimdec(T, Paras, Vars, RingVar, RingAll, "generic");
+// L;
+// if_vanish(L);
+// MultSingularity(L);
+
+//Example used in paper"On Primary Decomposition of Parametric Polynomial Ideals over Finite Fields"
+
+//Example 5.3
+// ring RingVar = (5, a, b), (x, y), dp;
+// ring RingAll = 5, (x, y, a, b), (dp(2), dp);
+// ideal F = x2 - a, by3;
+// list Paras = a, b;
+// list Vars = x, y;
+// paraprimdec(F, Paras, Vars, RingVar, RingAll, "generic");
+
+
+//Some general examples
+
+//Example 1 
+//Taken from [Y.Ishihara, K.Yokoyama - Comprehensive Systems for Primary Decompositions of Parametric Ideals, 2024]
 // ring RingVar = (0, a, b), (x, y), dp;
 // ring RingAll = 0, (x, y, a, b), (dp(2), dp);
 // ideal F = x2 - a, bxy;
@@ -11,147 +180,32 @@ option(noredefine);
 // list Vars = x, y;
 // paraprimdec(F, Paras, Vars, RingVar, RingAll, "generic");
 
-//example 4.3&4.5
-// ring RingVar = (0, a, b), (x, y, z), dp;
-// ring RingAll = 0, (x, y, z, a, b), (dp(3), dp);
-// ideal F = x2y2 - 2x2 - ay2 + 2a, bxy, axz3 - a2z3;
-// list Paras = a, b;
-// list Vars = x, y, z;
-// paraprimdec(F, Paras, Vars, RingVar, RingAll, "generic");
-
-//example 4.7
-ring RingVar = (0, a, b), (x, y, z), dp;
-ring RingAll = 0, (x, y, z, a, b), (dp(3), dp);
-ideal F = x2y2 - 2x2 - ay2 + 2a, bxyz3 - abyz3;
-list Paras = a, b;
-list Vars = x, y, z;
-list L = paraprimdec(F, Paras, Vars, RingVar, RingAll, "generic");
-L;
-
-//20261110
-// ring RingVar = (5, a, b), (x, y, z), dp;
-// ring RingAll = 5, (x, y, z, a, b), (dp(3), dp);
-// ideal F = x2 - a, by3;
-// F;
-// list Paras = a, b;
-// list Vars = x, y, z;
-// paraprimdec(F, Paras, Vars, RingVar, RingAll, "generic");
-
+//Example 2
+//Modification of Example 1 to finite field ZZ/5
 // ring RingVar = (5, a, b), (x, y), dp;
 // ring RingAll = 5, (x, y, a, b), (dp(2), dp);
-// ideal F = (x2 + a)*(x + 1);
+// ideal F = x2 - a, bxy;
 // list Paras = a, b;
 // list Vars = x, y;
 // paraprimdec(F, Paras, Vars, RingVar, RingAll, "generic");
 
 
-//Example 2, taken from [Y.Ishihara, K.Yokoyama, 2024]
+//Example 3
+//Taken from [Y.Ishihara, K.Yokoyama, 2024]
 // ring RingVar = (0, a, b), (x, y, z), dp;
 // ring RingAll = 0, (x, y, z, a, b), (dp(3), dp);
 // ideal F = -x + y - a*z^2 + b*z, (a+1)*x^3 - (-y + (a^2-b)*z + (b+1)*a + 1)*x^2 + ((a-2)*y + (a^2-a*b-2*a)*z + a*b + b)*x + y^2 + ((-a^2+2*b)*z - a*b - b)*y + b^2*z^2 + (-b^2*a - b^2)*z, -x^3 + (z^2 - a*z - b - 1)*x^2 + (y + z^2 + (-a+b)*z - b)*x + (-z^2 + a*z + b)*y - b*z^3 + b*z^2 + b^2*z;
 // list Paras = a, b;
 // list Vars = x, y, z;
-
-//Example 3, given by Prof.Nabeshima
-// ring RingAll = 0, (x, a, b), (dp(1), dp);
-// ring RingVar = (0, a, b), x, dp;
-// ideal F = ax + b;
-// list Paras = a, b;
-// list Vars = x;
-// list Indet = x, a, b;
-
-//Example 4, given by Prof.Nabeshima
-// ring RingVar = (5, a, b), (x, y), dp;
-// ring RingAll = 5, (x, y, a, b), (dp(2), dp);
-// ideal F = x4 + y4 - ax2, ax2y + y3 + bx2;
-// list Paras = a, b;
-// list Vars = x, y;
 // paraprimdec(F, Paras, Vars, RingVar, RingAll, "generic");
 
-//Example 6, given by Prof.Nabeshima, seems like an anylsis of singularity
-// ring RingVar = (0, u1, u2), (x, y), dp;
-// ring RingAll = 0, (x, y, u1, u2), (dp(2), dp);
-// ideal F = 3*x^2 + u1*y^7 + u2*y^8, 10*y^9 + 7*u1*x*y^6 + 8*u2*x*y^7;
-// list Paras = u1, u2;
-// list Vars = x, y;
-// paraprimdec(F, Paras, Vars, RingVar, RingAll, "generic");
-
-//Example 7
-// ring RingAll = 0, (x, y, a, b), (dp(2), dp);
-// ring RingVar = (0, a, b), (x, y), dp;
-// ideal F = x2 + ax +2;
-// list Paras = a, b;
-// list Vars = x, y;
-// list Indet = x, y, a, b;
-// paraprimdec(F, Paras, Vars, RingVar, RingAll, "generic");
-
-//Example 8, modification of Example 7 for computation on finite field FF_7
-// ring RingVar = (7, a, b), (x, y), dp;
-// ring RingAll = 7, (x, y, a, b), (dp(2), dp);
-// ideal F = x2 + ax + 2;
-// list Paras = a, b;
-// list Vars = x, y;
-// list Indet = x, y, a, b;
-// paraprimdec(F, Paras, Vars, RingVar, RingAll, "generic");
-
-//Example 9, modification of Example 4 for computation on finite field FF_7
-// ring RingVar = (7, a, b), (x, y), dp;
-// ring RingAll = 7, (x, y, a, b), (dp(2), dp);
-// ideal F = x4 + y4 - ax2, ax2y + y3 + bx2;
-// list Paras = a, b;
-// list Vars = x, y;
-// paraprimdec(F, Paras, Vars, RingVar, RingAll, "generic");
-
-// ring RingVar = (7, u_1, u_2), (x, y), dp;
-// ring RingAll = 7, (x, y, u_1, u_2), (dp(2), dp);
-// ideal F = 3*x^2 + u_1*y^7 + u_2*y^8, 10*y^9 + 7*u_1*x*y^6 + 8*u_2*x*y^7;
-// list Paras = u_1, u_2;
-// list Vars = x, y;
-// paraprimdec(F, Paras, Vars, RingVar, RingAll, "generic");
-
-// ring RingVar = (2, x1, x2, x3), (z1, z2, z3), dp;
-// ring RingAll = 2, (z1, z2, z3, x1, x2, x3), (dp(3), dp);
-// ideal F = z1 + z2 + z3 + x1, z1^3 + z2^3 + z3^3 + x2, z1^5 + z2^5 + z3^5 + x3, z1^16 - z1, z2^16 - z2, z3^16 - z3;
-// list Paras = x1, x2, x3;
-// list Vars = z1, z2, z3;
-// paraprimdec(F, Paras, Vars, RingVar, RingAll, "generic");
-
-// ring RingAll = 2, (z1, z2, x1, x2), (dp(2), dp);
-// ring RingVar = (2, x1, x2), (z1, z2), dp;
-// ideal F = z1 + z2 + x1, z1^3 + z2^3 + x2,  z1^16 - z1, z2^16 - z2;
-// list Paras = x1, x2;
-// list Vars = z1, z2;
-// list Indet = z1, z2, x1, x2;
-
-// ring RingVar = (0, a, b), (x, y, z), lp;
-// ring RingAll = 0, (x, y, z, a, b), (lp(3), lp);
-// ideal F = ax + y, x + bz, xz3 - az4, yz4 + z5;
-// ideal E = 0;
-// list N = 1;
-// list Paras = a, b;
-// list Vars = x, y, z;
-// paraprimdec(F, Paras, Vars, RingVar, RingAll, "generic");
-
-// ring RingVar = (3, a), (x), dp;
-// ring RingAll = 3, (x, a), (dp(1), dp);
-// ideal F = x2 + ax + 1, x3 - x;
-// list Paras = a;
-// list Vars = x;
-// idealcgs(E, N, F, Paras, Vars, RingVar, RingAll, 3);
-
+//Example 4
+//An example for demonstrating the computation of SEPARABLE CLOSURE.
 // ring RingVar = (3, a, b), (x, y), dp;
 // ring RingAll = 3, (x, y, a, b), (dp(2), dp);
 // ideal F = x3 - a, y3 - b;
 // list Paras = a, b;
 // list Vars = x, y;
 // paraprimdec(F, Paras, Vars, RingVar, RingAll, "generic");
-
-// ring RingVar = (5, a, b, c), (x, y), dp;
-// ring RingAll = 5, (x, y, a, b, c), (dp(3), dp);
-// ideal F = ax-b, by-a, cx2 - y, cy2 - x;
-// list Paras = a, b, c;
-// list Vars = x, y;
-// idealcgs(F, Paras, Vars, RingVar, RingAll);
-
 
 exit;

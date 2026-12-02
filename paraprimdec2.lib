@@ -64,7 +64,7 @@ proc idealcgs(ideal F, list Paras, list Vars, def RingVar, def RingAll, list #){
     export(RingVar, RingAll);
 
     ideal E = poly(0);
-    list N = poly(1);
+    list N;
 
     int sizeofring = ringlist(RingAll)[1];
 
@@ -292,10 +292,6 @@ proc generic_ppd_main(E, N, F){
 
     list added_N;
     ideal G = imap(RingVar, G_var);
-    print("new_E");
-    new_E;
-    print("generic GB");
-    G;
     
     //trivial branches
     if(deg(G[1]) <= 0){
@@ -304,21 +300,17 @@ proc generic_ppd_main(E, N, F){
     }
 
     //main branches
-    print("S");
-    quotient(F+new_E, G);
     ideal Sr = separate_ParaVar(quotient(F + new_E, G), 1);
     print("Sr");
     Sr;
-    if(size(Sr)){
+    if(Sr[1] != 0 && size(Sr)){
         int r = random(1, size(Sr));
         added_N = added_N + list(Sr[r]);
     } 
     added_N = added_N + SqfFactors_LC_list(G);
-    print("genericGB_N");
-    added_N;
 
     list PD = imap(RingVar, PD_var);
-    print("PrimDec");
+    print("primdec");
     PD;
 
     for(i = 1; i<= size(PD); i++){
@@ -336,20 +328,17 @@ proc generic_ppd_main(E, N, F){
 
     added_N = Simplify_DisEqu(added_N, new_E);
     list out_N = Simplify_DisEqu(new_N + added_N, new_E);
-    new_E = Simplify_Equ(new_E, out_N);
+    // new_E = Simplify_Equ(new_E, out_N);
     if(!size(out_N)){
         out_N = poly(1);
     }
     if(Check_Consistence(new_E, out_N)){
         Z[size(Z)+1] = list(PD, new_E, out_N, Of);
     }
-
     //recursive calling
     list tempN;
     for(i=1; i<=size(added_N); i++){
         list CGS = idealcgs_main(new_E + added_N[i], new_N + tempN, F);
-        print("CGS");
-        CGS;
         tempN[size(tempN)+1] = added_N[i];
 
         if(size(CGS)){
@@ -357,7 +346,6 @@ proc generic_ppd_main(E, N, F){
                 ideal cgsG, cgsE;
                 list cgsN;
                 cgsE, cgsN, cgsG = CGS[j][1],  CGS[j][2], CGS[j][3];
-                
                 Z = Z + generic_ppd_main(cgsE, cgsN, F);
             }
         }
@@ -440,26 +428,20 @@ proc generic_ffppd_main(int q, ideal E, list N, ideal F){
         ideal G_var;
         G_var, PD_var = constrained_genericGB(imap(RingAll, new_E), imap(RingAll, F));
     }
-    print("primdec");
-    PD_var;
 
     setring(RingAll);
 
     list added_N, Irr_N;
     ideal G = imap(RingVar, G_var);
-    print("generic GB");
-    G;
     
     //trivial branches
     if(deg(G[1]) <= 0){
-        Z[size(Z)+1] = list(list(G, G), new_E, new_N, list());
+        Z[size(Z)+1] = list(list(G, G), new_E, new_N);
         return(Z);
     }
 
     //main branches
     ideal Sr = separate_ParaVar(quotient(F, G), 1);
-    print("ideal quotient");
-    Sr;
     if(size(Sr)){
         int r = random(1, size(Sr));
         added_N = added_N + list(Sr[r]);
@@ -478,28 +460,24 @@ proc generic_ffppd_main(int q, ideal E, list N, ideal F){
         added_N = added_N + H[1];
         if(size(H[2])){
             poly Of = H[2];
-            Of;
             Irr_N = Irr_N + ff_IrrCheck(q, Of);
         }
     }
 
     new_E = Radical_Equ(new_E);
-    added_N = Simplify_DisEqu(added_N + Irr_N, new_E);
-    list out_N = Simplify_DisEqu(new_N + added_N, new_E);
+    list addIrr_N = Simplify_DisEqu(added_N + Irr_N, new_E);
+    list out_N = Simplify_DisEqu(new_N + added_N + Irr_N, new_E);
     new_E = Simplify_Equ(new_E, out_N);
+
     if(ff_Check_Consistence(q, new_E, out_N)){
         Z[size(Z)+1] = list(PD, new_E, out_N);
     }
 
     //recursive calling
     list tempN;
-    // added_N = Simplify_DisEqu(added_N + Irr_N, new_E);
-    // new_E = Simplify_Equ(new_E, out_N);
-    for(i=1; i<=size(added_N); i++){
-        list CGS = ff_idealcgs_main(q, new_E + added_N[i], tempN, F);
-        tempN[size(tempN)+1] = added_N[i];
-        print("CGS");
-        CGS;
+    for(i=1; i<=size(addIrr_N); i++){
+        list CGS = ff_idealcgs_main(q, new_E + addIrr_N[i], tempN, F);
+        tempN[size(tempN)+1] = addIrr_N[i];
 
         if(size(CGS)){
             for(j=1; j<=size(CGS); j++){
@@ -575,7 +553,7 @@ static proc Simplify_DisEqu(list DisEqu, ideal Equ){
                         break;
                     }
                 }
-                if (flag && tempP != 0){
+                if (flag){
                     newDisEqu[size(newDisEqu)+1] = tempP;
                 }
             }
@@ -759,6 +737,55 @@ static proc separate_ParaVar(ideal G, list #){
     return(Gr, Gm);
 }
 
+static proc separate_ParaVar_shape(def RingShape, ideal G, list #){
+    string cmd = def_SeparateRing("RingShapeVar", imap(RingAll, Parameters), list(Z)+imap(RingAll, Variables));
+    execute(cmd);
+    kill(cmd);
+
+    setring(RingShapeVar);
+    ideal Gr_var, Gm_var;
+    ideal G_var = imap(RingShape, G);
+
+    int length = size(G_var);
+    int i;
+
+    for(i = 1; i<=length; i++){
+        if(G_var[i] != 1){
+            poly lm_g = leadmonom(G_var[i]);
+
+            if(lm_g == 1){
+                Gr_var[size(Gr_var)+1] = G_var[i];
+            }else{
+                Gm_var[size(Gm_var)+1] = G_var[i];
+            }
+        }
+    }
+
+    int Gr_size = size(Gr_var);
+    int Gm_size = size(Gm_var);
+    
+    setring(RingShape);
+
+    ideal Gr, Gm;
+
+    if(Gr_size){
+        Gr = imap(RingShapeVar, Gr_var);
+    }
+    if(Gm_size){
+        Gm = imap(RingShapeVar, Gm_var);
+    }
+
+    if(size(#)){
+        if(#[1] == 1){
+            return(Gr);
+        }
+        if(#[1] == 2){
+            return(Gm);
+        }
+    }
+    return(Gr, Gm);
+}
+
 static proc SqfFactors_LC_list(ideal N){
     int i;
 
@@ -788,7 +815,7 @@ static proc effectiveHIT(ideal Q, ideal P, list #){
     }else{
         int q = 0;
     }
-    int i;
+    int i, j;
 
     list XuAmU, U, XmUx, Ux, AmUa, Ua;
     XuAmU, U, XmUx, Ux, AmUa, Ua = generic_MIS(P);
@@ -838,8 +865,30 @@ static proc effectiveHIT(ideal Q, ideal P, list #){
     }
 
     /////////////////
+    int posIrr = 0;
+    setring(RingVar);
+    if(deg(imap(RingExt, minPoly_ext))>=2){
+        posIrr = 1;
+    }
     setring(RingAll);
     poly minPoly = imap(RingExt, minPoly_ext);
+    ideal tempV = variables(minPoly);
+    int flag = 0;
+    for(i=1; i<=size(Parameters); i++){
+        for(j=1; j<=size(tempV); j++){
+            if(tempV[j] == Parameters[i]){
+                flag = 1;
+                break;
+            }
+        }
+        if(flag){
+            break;
+        }
+    }
+    if(!flag){
+        posIrr = 0;
+    }
+
     list L1 = SqfFactors_LC_list(imap(RingExt, P_ext));
     list L2 = SqfFactors_LC_list(lcm(imap(RingSep, H_sep)));
     if(sL3){
@@ -848,7 +897,7 @@ static proc effectiveHIT(ideal Q, ideal P, list #){
         list L3;
     }
 
-    if(deg(minPoly) > 0){
+    if(posIrr){
         return(list(L1+L2+L3, minPoly));
     }else{
         return(list(L1+L2+L3, list()));
@@ -859,7 +908,6 @@ static proc generic_MIS(ideal P){
     int i, j, k;
     list XuAmU, U, XmUx, Ux, AmUa, Ua;
     list MIS = indepSet(P, 1);
-    print(MIS);
     for(i = 1; i<=size(MIS); i++){
         int flag = 0;
         intvec u = MIS[i];
@@ -985,9 +1033,9 @@ static proc Shape_Form(ideal F, list U, list XmUx, list #){
         poly linearCChange = Z - XmUx_shape[1];
         for(i = 2; i<=size(XmUx_shape); i++){
             if(q){
-                linearCChange = linearCChange - random(1,q-1)*XmUx_shape[i];
+                linearCChange = linearCChange - random(0,q)*XmUx_shape[i];
             }else{
-                linearCChange = linearCChange - random(1,10)*XmUx_shape[i];
+                linearCChange = linearCChange - random(0,10)*XmUx_shape[i];
             }
         }
         print("Applying linear coordinates change defined by");
@@ -1002,14 +1050,12 @@ static proc Shape_Form(ideal F, list U, list XmUx, list #){
             if(deg(tempf) <= 0){
                 //Shape Position identification
                 int shape_ID = 1;
-                setring(RingAll);
                 ideal G_mdb;
                 poly redundant;
-                imap(RingShape, G);
-                G_mdb, redundant = MDBasis(separate_ParaVar(imap(RingShape, G), 2));
+                G_mdb, redundant = MDBasis_shape(RingShape, separate_ParaVar_shape(RingShape, G, 2));
                 kill(redundant);
                 G_mdb;
-                ideal U_all = list2ideal(imap(RingExt, U));
+                ideal U_all = list2ideal(imap(RingExt, U))+Z;
                 for(j = 1; j<=size(G_mdb); j++){
                     G_mdb[j];
                     poly tempf = reduce(G_mdb[j], U_all);
@@ -1020,15 +1066,12 @@ static proc Shape_Form(ideal F, list U, list XmUx, list #){
                     }
                 }
                 if(shape_ID){
-                    setring(RingShape);
                     print("Shape_Form: Non-generic, but Separable");
                     poly rollback = (-1)*(linearCChange - Z);
                     ideal P = substitute(G, Z, rollback);
-                    poly minPoly = substitute(G[i], Z, rollback);
+                    poly minPoly = substitute(G[i], Z, imap(RingExt, XmUx)[1]);
                     setring(RingExt);
                     return(imap(RingShape, P), imap(RingShape, minPoly), list());
-                }else{
-                    setring(RingShape);
                 }
             }
         }
@@ -1054,7 +1097,7 @@ static proc Shape_Form(ideal F, list U, list XmUx, list #){
         reP, reminPoly, reL = Shape_Form(sc_F, U, XmUx, q);
         return(reP, reminPoly, ev_N + reL);
     }else{
-        ERROR("SHAPE FORM COMPUTATION FAILED.");
+        ERROR("SHAPE FORM COMPUTATION FAILED, PLEASE CONTACT THE AUTHOR.");
     }
 }
 
@@ -1100,6 +1143,8 @@ static proc Exponent_Vector(int q, ideal F, list U, list XmUx){
         poly sc_f = MDB[1];
         int e = 1;
         while(e < 10){
+            print("sc_f");
+            sc_f;
             intvec sqf = sqrfree(sc_f, 2)[2];
             print("Sqfexponets");
             sqf;
@@ -1114,8 +1159,8 @@ static proc Exponent_Vector(int q, ideal F, list U, list XmUx){
                 EV[i] = e;
                 break;
             }else{
-                e = e+1;
-                sc_f = subst(f, x, x^(q^e));
+                e++;
+                sc_f = subst(f, XmUx[i], XmUx[i]^(q^e));
             }
         }
     }
@@ -1149,7 +1194,11 @@ static proc Separable_Closure(int q, intvec EV, list U, list XmUx, ideal F, list
     execute(cmd);
     list XmUx_Frob = imap(RingExt, XmUx);
     list VarsOf_RingFrob = ringlist(basering)[2];
-    list Dummy_Frob = VarsOf_RingFrob[(size(EV)+1)..(2*size(EV)+1)];
+    print("VarsOf_RingFrob");
+    VarsOf_RingFrob;
+    list Dummy_Frob = VarsOf_RingFrob[(size(EV)+1)..(2*size(EV))];
+    print("Dummy_Frob");
+    Dummy_Frob;
     ideal Frobenius;
     
     poly p_elim = 1;
@@ -1158,8 +1207,12 @@ static proc Separable_Closure(int q, intvec EV, list U, list XmUx, ideal F, list
         Frobenius[size(Frobenius)+1] = XmUx_Frob[i]^(q^EV[i]) - d;
         p_elim = p_elim * XmUx_Frob[i];
     }
+    print("Frobenius");
+    Frobenius;
 
     ideal G = groebner(imap(RingExt, F) + Frobenius);
+    print("GB");
+    G;
     
     G = eliminate(G, p_elim);
     for(i = 1; i<=size(EV); i++){
@@ -1426,15 +1479,13 @@ proc idealcgs_main(ideal E, list N, ideal F){
 
     list Z = list();
 
-    ideal Gr, GB, Gm;
-    Gr, GB = separate_ParaVar(G);
-
-    poly LCoefs;
-    Gm, LCoefs = MDBasis(GB);
+    ideal Gm, Gr;
+    list LCFactors;
+    Gm, Gr, LCFactors = Separate_Polys(G);
 
     //trivial branches
     for (i = 1; i <= size(Gr); i++){
-        poly tempP = reduce(Gr[i], E);
+        poly tempP = reduce(Gr[i], new_E);
         if (tempP == 0){
             i++;
             continue;
@@ -1446,22 +1497,15 @@ proc idealcgs_main(ideal E, list N, ideal F){
     }
 
     //main branch
-    ideal tempLCFactors = factorize(LCoefs, 1);
-    list LCFactors;
-    for(i=1; i<=size(tempLCFactors); i++){
-        LCFactors[size(LCFactors)+1] = tempLCFactors[i];
+    if(Check_Consistence(new_E, new_N + LCFactors)){
+        Z[size(Z)+1] = list(new_E, Simplify_DisEqu(new_N + LCFactors, new_E), Gm);
     }
 
-    if(Check_Consistence(new_E, new_N + LCFactors)){
-        Z[size(Z)+1] = list(new_E, new_N + LCFactors, Gm);
-    }
 
     //recursive calling
     list tempN;
     for(i = 1; i <= size(LCFactors); i++){
-        ideal next_E = new_E;
-        next_E[size(next_E)+1] = LCFactors[i];
-        Z = Z + idealcgs_main(next_E, new_N + tempN, G);
+        Z = Z + idealcgs_main(new_E + LCFactors[i], new_N + tempN, G);
         tempN[size(tempN)+1] = LCFactors[i];
     }
     return(Z);
@@ -1471,7 +1515,7 @@ proc generic_idealcgs_main(ideal E, list N, ideal F){
 
 }
 
-static proc MDBasis(G){
+static proc MDBasis(ideal G){
     int i, j, k;
 
     setring(RingVar);
@@ -1483,12 +1527,7 @@ static proc MDBasis(G){
         lm_G[size(lm_G)+1] = leadmonom(G[i]);
     }
 
-    setring(RingAll);
-    ideal lm_G = imap(RingVar, lm_G);
     lm_G = groebner(lm_G);
-
-    setring(RingVar);
-    ideal lm_G = imap(RingAll, lm_G);
 
     ideal basis;
     for (i=1; i<=size(G); i++){
@@ -1510,6 +1549,63 @@ static proc MDBasis(G){
     }
     setring(RingAll);
     return(imap(RingVar, basis), imap(RingVar, LCoefs));
+}
+
+static proc MDBasis_shape(def RingShape, ideal G){
+    int i, j, k;
+
+    string cmd = def_SeparateRing("RingShapeVar", imap(RingAll, Parameters)+list(Z), imap(RingAll, Variables));
+    execute(cmd);
+
+    setring(RingShapeVar);
+    ideal G = imap(RingShape, G);
+    poly LCoefs = 1;
+
+    ideal lm_G;
+    for(i=1; i<=size(G); i++){
+        poly tempf = leadmonom(G[i]);
+        if(tempf != poly(1)){
+            lm_G[size(lm_G)+1] = tempf;
+        }
+    }
+
+    lm_G = groebner(lm_G);
+
+    ideal basis;
+    for (i=1; i<=size(G); i++){
+        for(j=1; j<=size(lm_G); j++){
+            if(leadmonom(G[i]) == lm_G[j]){
+                int flag = 0;
+                for(k=1; k<=size(basis); k++){
+                    if(leadmonom(basis[k]) == leadmonom(G[i])){
+                        flag = 1;
+                        break;
+                    }
+                }
+                if(flag == 0){
+                    basis[size(basis)+1] = G[i];
+                    LCoefs = LCoefs*leadcoef(G[i]);
+                }
+            }
+        }
+    }
+    
+
+    cmd = def_SeparateRing("RingShapeVar2", imap(RingAll, Parameters), list(Z) + imap(RingAll, Variables));
+    execute(cmd);
+
+    ideal basis_var2 = imap(RingShapeVar, basis);
+    ideal G = imap(RingShape, G);
+
+    for(i=1; i<=size(G); i++){
+        if(deg(reduce(G[i], Z)) == 0){
+            basis_var2 = basis_var2 + G[i];
+            break;
+        }
+    }
+
+    setring(RingShape);
+    return(imap(RingShapeVar2, basis_var2), imap(RingShapeVar, LCoefs));
 }
 
 proc ff_idealcgs_main(int q, ideal E, list N, ideal F){
@@ -1568,9 +1664,7 @@ proc ff_idealcgs_main(int q, ideal E, list N, ideal F){
     //recursive calling
     list tempN;
     for(i = 1; i <= size(LCFactors); i++){
-        ideal next_E = new_E;
-        next_E[size(next_E)+1] = LCFactors[i];
-        Z = Z + ff_idealcgs_main(q, next_E, new_N + tempN, G);
+        Z = Z + ff_idealcgs_main(q, new_E + LCFactors[i], new_N + tempN, G);
         tempN[size(tempN)+1] = LCFactors[i];
     }
     return(Z);
@@ -1585,7 +1679,12 @@ static proc ff_Check_Consistence(int q, ideal E, list N){
     if(reduce(poly(1), E)==0){
         return(0);
     }
-
+    for(i=1; i<=size(N); i++){
+        if(N[i] == poly(0)){
+            return(0);
+        }
+    }
+    
     for(i=1; i<=size(Parameters); i++){
         poly tempU = Parameters[i];
         E[size(E)+1] = tempU^q - tempU;
@@ -1672,4 +1771,192 @@ static proc string2poly(string s){
     string cmd = "poly f = " + s + ";";
     execute(cmd);
     return(f);
+}
+
+static proc Separate_Polys(ideal GB)
+{
+  setring(RingVar);
+  ideal newGB = imap(RingAll, GB);
+  list MDBasis, GrList, MList, LCoefs;
+  poly P, mon;
+  int length = size(newGB);
+  int i, j;
+
+
+  for (i = 1; i <= length; i++)
+  {
+    P = newGB[i];
+    mon = leadmonom(P);
+
+    if (mon == 1)
+    {
+      GrList = GrList + list(P);
+    }
+    else
+    {
+      for (j = 1; j <= size(MList); j++)
+      {
+        if (mon/MList[j] > 1)
+        {
+	  mon = 0;
+	  break;
+        }
+      }
+      if (mon == 0)
+      {
+        i++;
+        continue;
+      }
+      for (j = i + 1; j <= length; j++)
+      {
+	if (mon/leadmonom(newGB[j]) > 1)
+	{
+	  mon = 0;
+	  break;
+	}
+      }
+      if (mon == 0)
+      {
+        i ++;
+        continue;
+      }
+
+      MDBasis = MDBasis + list(P);
+      MList = MList + list(mon);
+      LCoefs = LCoefs + list(leadcoef(P));
+    }
+  }
+
+  int MDBasisLength = size(MDBasis);
+  int MListLength = size(MList);
+  int GrListLength = size(GrList);
+  int LCoefsLength = size(LCoefs);
+
+  setring(RingAll);
+  if (MDBasisLength)
+  {
+    list MDBasis =  imap(RingVar, MDBasis);
+  }
+  if (MListLength)
+  {
+    list MList =  imap(RingVar, MList);
+  }
+
+  if (GrListLength)
+  {
+    list GrList = imap(RingVar, GrList);
+  }
+  ideal Gr;
+
+  for (i = 1; i <= GrListLength; i++)
+  {
+    Gr = Gr + GrList[i];
+  }
+
+  if (LCoefsLength)
+  {
+    list LCoefs = imap(RingVar, LCoefs);
+  }
+
+
+  list tempFactors;
+  ideal CoefLsub;
+  poly tempP;
+
+  for (i = 1; i <= size(LCoefs); i++)
+  {
+    CoefLsub = factorize(LCoefs[i], 1);
+    tempP = CoefLsub[1];
+    for (j = 2; j <= size(CoefLsub); j++)
+    {
+      if (CoefLsub[j] > tempP)
+      {
+        tempP = CoefLsub[j];
+      }
+    }
+    tempFactors = tempFactors + list(list(tempP, CoefLsub));
+  }
+
+  int k, flag;
+  list newMDBasis, LeadCoeffFactors, tempM;
+
+  for (i = 1; i <= size(tempFactors); i++)
+  {
+    flag = 0;
+    for (j = 1; j <= size(tempM); j++)
+    {
+      if (tempM[j] == MList[i])
+      {
+        flag = 1;
+	break;
+      }
+    }
+    if (flag)
+    {
+      i++;
+      continue;
+    }
+    
+    flag = 1;
+    for (j = i + 1; j <= size(tempFactors); j++)
+    {
+      if ((MList[i] == MList[j]) && (Bigger(tempFactors[i], tempFactors[j]))) 
+      {
+        flag = 0;
+	break;
+      }
+    }
+    if (flag)
+    {
+      tempM = tempM + list(MList[i]);
+      newMDBasis = newMDBasis + list(MDBasis[i]);
+      
+      for (j = 1; j <= size(tempFactors[i][2]); j++)
+      {
+        if (tempFactors[i][2][j] == 1)
+        {
+	  j++;
+	  continue;
+        }
+        
+        flag = 1;
+        for (k = 1; k <= size(LeadCoeffFactors); k++)
+        {
+	  if (LeadCoeffFactors[k] == tempFactors[i][2][j])
+	  {
+	    flag = 0;
+	    break;
+	  }
+	}
+	if (flag)
+	{
+	  LeadCoeffFactors = LeadCoeffFactors + list(tempFactors[i][2][j]);
+	}
+      }
+    }
+  }
+  
+  return(list2ideal(newMDBasis), Gr, LeadCoeffFactors);
+}
+
+static proc Bigger(list c1 , list c2)
+{
+  int i, flag;
+
+  if (c1[1] > c2[1])
+  {
+    return(1);
+  }
+
+  if (c1[1] < c2[1])
+  {
+    return(0);
+  }
+
+  if (size(c1[2]) > size(c2[2]))
+  {
+    return(1);
+  }
+
+  return(0);
 }

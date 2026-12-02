@@ -4,11 +4,12 @@ LIB "/Users/ilumualf/Desktop/M2OS/codes/SingularCGS/paraprimdec2.lib";
 option(redSB);
 option(noredefine);
 
-/////////////////////////////////////////////////
-//                                             //
-// Application 2: Singularity Resolution Check //
-//                                             //
-/////////////////////////////////////////////////
+////////////////////////////////////////////////////////
+//                                                    //
+// Application:                                       //
+// Deformation of Hypersurface Isolated Singularities //
+//                                                    //
+////////////////////////////////////////////////////////
 // We use the proposed parametric primary decomposition algorithm to determine the exceptional parameter values that cause the isolated singularity at the origin to vanish for a semi-weighted homogeneous hypersurface. A list of semi-weighted homogeneous polynomials(the defining polynomials of hypersurfaces) can be found in https://doi.org/10.1007/BF01390090, we compute the primary decomposition of part of them to demonstrate a possible application of our algorithm. 
 
 proc equal_ideal(ideal I, ideal J){
@@ -100,7 +101,7 @@ proc MultSingularity(list L){
 }
 //Inner Modality 2
 
-//J16[Stable], mult = 16
+//J16
 // ring RingVar = (0, s, t), (x, y), dp;
 // ring RingAll = 0, (x, y, s, t), (dp(2), dp);
 
@@ -111,7 +112,7 @@ proc MultSingularity(list L){
 // list Paras = s, t;
 // list Vars = x, y;
 
-//W15[Stable] mult = $15$ if $(t \neq \pm 2)$, $5$ if $t = \pm 2$
+//W15
 // ring RingVar = (0, s, t), (x, y), dp;
 // ring RingAll = 0, (x, y, s, t), (dp(2), dp);
 
@@ -122,7 +123,7 @@ proc MultSingularity(list L){
 // list Paras = s, t;
 // list Vars = x, y;
 
-//Z15[Stable] mult
+//Z15
 // ring RingVar = (0, s, t), (x, y), dp;
 // ring RingAll = 0, (x, y, s, t), (dp(2), dp);
 
@@ -133,7 +134,7 @@ proc MultSingularity(list L){
 // list Paras = s, t;
 // list Vars = x, y;
 
-//Q14[Stable] mult
+//Q14
 // ring RingVar = (0, s, t), (x, y, z), dp;
 // ring RingAll = 0, (x, y, z, s, t), (dp(3), dp);
 
@@ -144,7 +145,7 @@ proc MultSingularity(list L){
 // list Paras = s, t;
 // list Vars = x, y, z;
 
-//S14[Stable] mult
+//S14
 // ring RingVar = (0, s, t), (x, y, z), dp;
 // ring RingAll = 0, (x, y, z, s, t), (dp(3), dp);
 
@@ -155,7 +156,7 @@ proc MultSingularity(list L){
 // list Paras = s, t;
 // list Vars = x, y, z;
 
-//U14[Stable] mult
+//U14
 // ring RingVar = (0, s, t), (x, y, z), dp;
 // ring RingAll = 0, (x, y, z, s, t), (dp(3), dp);
 
@@ -168,7 +169,7 @@ proc MultSingularity(list L){
 
 //Inner Modality 3
 
-//J22[Stable] mult = 22
+//J22
 // ring RingVar = (0, s, t), (x, y), dp;
 // ring RingAll = 0, (x, y, s, t), (dp(2), dp);
 
@@ -179,7 +180,7 @@ proc MultSingularity(list L){
 // list Paras = s, t;
 // list Vars = x, y;
 
-//Z21[Stable] mult
+//Z21
 // ring RingVar = (0, s, t), (x, y), dp;
 // ring RingAll = 0, (x, y, s, t), (dp(2), dp);
 
@@ -190,7 +191,7 @@ proc MultSingularity(list L){
 // list Paras = s, t;
 // list Vars = x, y;
 
-//W20[Stable] mult
+//W20
 // ring RingVar = (0, s, t), (x, y, z), dp;
 // ring RingAll = 0, (x, y, z, s, t), (dp(3), dp);
 
@@ -201,7 +202,7 @@ proc MultSingularity(list L){
 // list Paras = s, t;
 // list Vars = x, y, z;
 
-//N16[Stable] mult??? TOO LONG
+//N16
 // ring RingVar = (0, s, t), (x, y), dp;
 // ring RingAll = 0, (x, y, s, t), (dp(2), dp);
 
@@ -212,7 +213,7 @@ proc MultSingularity(list L){
 // list Paras = s, t;
 // list Vars = x, y;
 
-// V15 [Stable] mult
+// V15
 // ring RingVar = (0, a, b), (x, y, z), dp;
 // ring RingAll = 0, (x, y, z, a, b), (dp(3), dp);
 
@@ -225,7 +226,7 @@ proc MultSingularity(list L){
 
 //Inner Modality 4
 
-//J28[Stable] mult = 28
+//J28
 // ring RingVar = (0, s, t), (x, y), dp;
 // ring RingAll = 0, (x, y, s, t), (dp(2), dp);
 
@@ -236,7 +237,7 @@ proc MultSingularity(list L){
 // list Paras = s, t;
 // list Vars = x, y;
 
-//Z27[Stable] mult
+//Z27
 // ring RingVar = (0, s, t), (x, y), dp;
 // ring RingAll = 0, (x, y, s, t), (dp(2), dp);
 
@@ -247,7 +248,7 @@ proc MultSingularity(list L){
 // list Paras = s, t;
 // list Vars = x, y;
 
-//N22[Stable] mult
+//N22
 // ring RingVar = (0, s, t), (x, y), dp;
 // ring RingAll = 0, (x, y, s, t), (dp(2), dp);
 
@@ -258,7 +259,7 @@ proc MultSingularity(list L){
 // list Paras = s, t;
 // list Vars = x, y;
 
-//Q26[Stable] mult
+//Q26
 // ring RingVar = (0, s, t), (x, y, z), dp;
 // ring RingAll = 0, (x, y, z, s, t), (dp(3), dp);
 
@@ -269,7 +270,7 @@ proc MultSingularity(list L){
 // list Paras = s, t;
 // list Vars = x, y, z;
 
-//V21*[Stable] mult
+//V21*
 // ring RingVar = (0, s, t), (x, y, z), dp;
 // ring RingAll = 0, (x, y, z, s, t), (dp(3), dp);
 
@@ -280,7 +281,7 @@ proc MultSingularity(list L){
 // list Paras = s, t;
 // list Vars = x, y, z;
 
-//V18'[Stable] mult
+//V18'
 // ring RingVar = (0, s, t), (x, y, z), dp;
 // ring RingAll = 0, (x, y, z, s, t), (dp(3), dp);
 
@@ -291,7 +292,7 @@ proc MultSingularity(list L){
 // list Paras = s, t;
 // list Vars = x, y, z;
 
-//X21[Stable] mult??? TOO LONG
+//X21
 // ring RingVar = (0, s, t), (x, y), dp;
 // ring RingAll = 0, (x, y, s, t), (dp(2), dp);
 
@@ -302,7 +303,7 @@ proc MultSingularity(list L){
 // list Paras = s, t;
 // list Vars = x, y;
 
-//S20*[Stable] mult??? TOO LONG
+//S20*
 // ring RingVar = (0, s, t), (x, y, z), dp;
 // ring RingAll = 0, (x, y, z, s, t), (dp(3), dp);
 
@@ -314,15 +315,15 @@ proc MultSingularity(list L){
 // list Vars = x, y, z;
 
 //W17
-ring RingVar = (0, a, b), (x, y), dp;
-ring RingAll = 0, (x, y, a, b), (dp(2), dp);
+// ring RingVar = (0, a, b), (x, y), dp;
+// ring RingAll = 0, (x, y, a, b), (dp(2), dp);
 
-poly f = x4 + xy5 + ay7 + by8;
+// poly f = x4 + xy5 + ay7 + by8;
 
-ideal F = diff(f, x), diff(f, y);
+// ideal F = diff(f, x), diff(f, y);
 
-list Paras = a, b;
-list Vars = x, y;
+// list Paras = a, b;
+// list Vars = x, y;
 
 //Q18
 // ring RingVar = (0, a, b), (x, y, z), dp;
@@ -346,19 +347,110 @@ list Vars = x, y;
 // list Paras = a, b, c;
 // list Vars = x, y, z;
 
+//2026-11-27, from an e-mail of Prof.Nabeshima
+//#1
+// ring RingVar = (0, t), (x, y, h), dp;
+// ring RingAll = 0, (x, y, h, t), (dp(3), dp);
 
+// poly f = x2y - xh2 - th3;
 
+// ideal F = diff(f, x), diff(f, y), diff(f, h);
 
-/////////////////////////////////////////////////
+// list Paras = t;
+// list Vars = x, y, h;
 
-// list L1 = paraprimdec(F, Paras, Vars, RingVar, RingAll, "generic");
-// L1;
-// if_vanish(L1);
-// MultSingularity(L1);
+// ideal F = diff(f, x), diff(f, y), diff(f, h);
 
+//#2
+ring RingVar = (0, t), (x, y, h), dp;
+ring RingAll = 0, (x, y, h, t), (dp(3), dp);
+
+poly f = x4 + y4 -4xyh2 -th4;
+
+ideal F = diff(f, x), diff(f, y), diff(f, h);
+
+list Paras = t;
+list Vars = x, y, h;
+
+ideal F = diff(f, x), diff(f, y), diff(f, h);
+
+//#3
+// ring RingVar = (0, t), (x, y, h), dp;
+// ring RingAll = 0, (x, y, h, t), (dp(3), dp);
+
+// poly f = x2y2 +xh3 - th4;
+
+// ideal F = diff(f, x), diff(f, y), diff(f, h);
+
+// list Paras = t;
+// list Vars = x, y, h;
+
+// ideal F = diff(f, x), diff(f, y), diff(f, h);
+
+//#4
+// ring RingVar = (0, t), (x, y, h), dp;
+// ring RingAll = 0, (x, y, h, t), (dp(3), dp);
+
+// poly f = x3y + xh3 - th4;
+
+// ideal F = diff(f, x), diff(f, y), diff(f, h);
+
+// list Paras = t;
+// list Vars = x, y, h;
+
+// ideal F = diff(f, x), diff(f, y), diff(f, h);
+
+//#5
+// ring RingVar = (0, t), (x, y, h), dp;
+// ring RingAll = 0, (x, y, h, t), (dp(3), dp);
+
+// poly f = x3y2 + xh4 -th5;
+
+// ideal F = diff(f, x), diff(f, y), diff(f, h);
+
+// list Paras = t;
+// list Vars = x, y, h;
+
+// ideal F = diff(f, x), diff(f, y), diff(f, h);
+
+//#6
+// ring RingVar = (0, t), (x, y, h), dp;
+// ring RingAll = 0, (x, y, h, t), (dp(3), dp);
+
+// poly f = x3y3 + xh5 - th6;
+
+// ideal F = diff(f, x), diff(f, y), diff(f, h);
+
+// list Paras = t;
+// list Vars = x, y, h;
+
+// ideal F = diff(f, x), diff(f, y), diff(f, h);
+
+//#7
+// ring RingVar = (0, t), (x, y, h), dp;
+// ring RingAll = 0, (x, y, h, t), (dp(3), dp);
+
+// poly f = x3 + y7 + txy5;
+
+// ideal F = diff(f, x), diff(f, y), diff(f, h);
+
+// list Paras = t;
+// list Vars = x, y, h;
+
+// ideal F = diff(f, x), diff(f, y), diff(f, h);
+
+//TEST///////////////////////////////////////////////
+
+//Jacobian Ideal
+list L1 = paraprimdec(F, Paras, Vars, RingVar, RingAll, "generic");
+L1;
+if_vanish(L1);
+MultSingularity(L1);
+
+//Tujrina Ideal
 ideal T = F, f;
 T;
-list L2 = paraprimdec(T, Paras, Vars, RingVar, RingAll, "generic");
+list L2 = paraprimdec(F, Paras, Vars, RingVar, RingAll, "generic");
 L2;
 if_vanish(L2);
 MultSingularity(L2);
