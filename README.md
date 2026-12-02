@@ -28,6 +28,17 @@ The main function of the library. `paraprimdec` computes a comprehensive primary
 - `H_i`: list of irreducible polynomials of $\mathbb{Q}[A][X]$, \
 such that for parameter values $\alpha \in \mathbb{V}(E_i) \setminus \mathbb{V}(\prod_{h \in N_i}h)$, if for ever polynomial $f(A, X)$ of $H_i$, the specialized polynomial $\sigma_\alpha(f) = f(\alpha, X)$ is irreducible on $\mathbb{Q}[X]$, then $\{\sigma_\alpha(Q_{i1}), \ldots, \sigma_\alpha(Q_{ir_i})\}$ is a primary decomposition of the ideal $\langle \sigma_\alpha(F) \rangle$ ($i = 1, \ldots, s$).
 
+**When characteristic of the field is positive:**
+
+>[!NOTE]Over finite fields, the computation does not involve the set `H` that arises in characteristic 0. This is because the irreducibility of the parametric polynomials can be decided algorithmically over finite fields. The relevant algorithm, however, has doubly exponential complexity in the degree of the polynomials, so computations may become impractical for fields of large characteristic.<br>
+The current implementation favors mathematical completeness, mainly serving as an algorithmic and constructive proof. Its performance can be limited in practice, especially for fields of large characteristic; improving this is a possible direction for future work. For practical computations over finite fields, we recommend using a small characteristic, such as 3, 5, or 7.
+
+`[[[[Q_{11}, P_{11}], ..., [Q_{1r_1}, P_{1r_1}]], E_1, N_1], ..., [[[Q_{s1}, P_{s1}], ..., [Q_{sr_s}, P_{sr_s}]], E_s, N_s]]`, where
+- `[[Q_{i1}, P_{i1}], ..., [Q_{ir_i}$, P_{ir_i}]]`: a list of pairs of primary ideal $Q_{ij}$ of $\mathbb{F}_q[A][X]$ and its asscociated prime, as well as its radical $P_{ij}$,
+- `E_i`: ideal of $\mathbb F_q [A]$,
+- `N_i`: list of polynomials of $\mathbb F_q [A]$,
+such that for parameter values $\alpha \in \mathbb{V}(E_i) \setminus \mathbb{V}(\prod_{h \in N_i}h)$, $\{\sigma_\alpha(Q_{i1}), \ldots, \sigma_\alpha(Q_{ir_i})\}$ is a primary decomposition of the ideal $\langle \sigma_\alpha(F) \rangle$ ($i = 1, \ldots, s$).
+
 ## Example
 
 ```C++
@@ -184,15 +195,7 @@ this means that for parameters specialization $(a, b) \in \mathbb{Q}^2$ s.t. $a 
 - $(a, b) = (3, 1)$, then $\langle y, x^2-3 \rangle$ is the primary decomposition for $\langle x^2 - 3, xy \rangle$, 
 - $(a, b) = (4, 1)$, then $\langle y, x^2-4 \rangle$ is **NOT** a primary decomposition for $\langle x^2 - 4, xy \rangle$, since $x^2-4$ is reducible and $\langle y, x^2-4 \rangle = \langle y, x-2 \rangle \cap \langle y, x+2 \rangle$. 
 
-**When characteristic of the field is positive:**
->[!NOTE]Over finite fields, the computation does not involve the set `H` that arises in characteristic 0. This is because the irreducibility of the parametric polynomials can be decided algorithmically over finite fields. The relevant algorithm, however, has doubly exponential complexity in the degree of the polynomials, so computations may become impractical for fields of large characteristic.<br>
-The current implementation favors mathematical completeness, mainly serving as an algorithmic and constructive proof. Its performance can be limited in practice, especially for fields of large characteristic; improving this is a possible direction for future work. For practical computations over finite fields, we recommend using a small characteristic, such as 3, 5, or 7.
-
-`[[[[Q_{11}, P_{11}], ..., [Q_{1r_1}, P_{1r_1}]], E_1, N_1], ..., [[[Q_{s1}, P_{s1}], ..., [Q_{sr_s}, P_{sr_s}]], E_s, N_s]]`, where
-- `[[Q_{i1}, P_{i1}], ..., [Q_{ir_i}$, P_{ir_i}]]`: a list of pairs of primary ideal $Q_{ij}$ of $\mathbb{F}_q[A][X]$ and its asscociated prime, as well as its radical $P_{ij}$,
-- `E_i`: ideal of $\mathbb F_q [A]$,
-- `N_i`: list of polynomials of $\mathbb F_q [A]$,
-such that for parameter values $\alpha \in \mathbb{V}(E_i) \setminus \mathbb{V}(\prod_{h \in N_i}h)$, $\{\sigma_\alpha(Q_{i1}), \ldots, \sigma_\alpha(Q_{ir_i})\}$ is a primary decomposition of the ideal $\langle \sigma_\alpha(F) \rangle$ ($i = 1, \ldots, s$).
+Now we demonstrate the usage of `paraprimdec` over a finite field.
 
 ```C++
 //Input
